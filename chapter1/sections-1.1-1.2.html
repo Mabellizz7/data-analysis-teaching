@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 1: R Basics (Sections 1.1 and 1.2) · Introduction to Data Analysis</title>
+<meta name="claude:search" content="Interactive lecture notes for an introductory R course, covering setting up R and RStudio and R data types. Readers edit and run R code in grey boxes directly in the browser, answer quick multiple-choice checks and try an exercise with a hint and solution. Styled like printed university lecture notes.">
+<style>
+  :root {
+    --black: #1B1B1B;
+    --grey: #58595B;
+    --grey70: #8A8B8C;
+    --grey50: #ACACAD;
+    --grey15: #E6E6E6;
+    --gold: #C59A00;
+    --gold60: #DCC266;
+    --gold30: #EEE1B3;
+    --back: #F7F7F2;
+    --blue: #2581C4;
+    --blue15: #DEECF6;
+    --green: #3AAA35;
+    --green15: #E1F2E1;
+    --purple: #5E4F9C;
+    --red: #E30613;
+    --red15: #FAD9DB;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #FAFAFA;
+    color: var(--black);
+    font-family: "Latin Modern Roman", "Computer Modern Serif", "Cambria", "Georgia", serif;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  main { max-width: 820px; margin: 0 auto; padding: 2rem 1.25rem 4rem; background: #fff; }
+  h1, h2, h3, .sans { font-family: "Helvetica Neue", "Arial", sans-serif; font-weight: 700; }
+  h1 { font-size: 2rem; margin: 0.5rem 0 0.2rem; }
+  .chapter-rule { border: 0; border-top: 2px solid var(--grey70); margin: 0.4rem 0 0.6rem; }
+  .subtitle { font-family: "Helvetica Neue", Arial, sans-serif; color: var(--grey); font-size: 0.95rem; margin: 0 0 1.2rem; }
+  h2 { font-size: 1.55rem; margin: 2.2rem 0 0.4rem; color: var(--black); }
+  h3 { font-size: 1.1rem; margin: 1.6rem 0 0.3rem; color: var(--grey); font-variant: small-caps; letter-spacing: 0.02em;
+       text-decoration: underline double; text-underline-offset: 4px; }
+  p { margin: 0 0 1em; }
+  a { color: var(--blue); }
+  /* lists */
+  ul { list-style: none; padding-left: 1.2em; margin: 0 0 1em; }
+  ul > li { position: relative; margin: 0.15em 0; }
+  ul > li::before { content: ""; position: absolute; left: -1.05em; top: 0.55em; width: 0.5em; height: 0.5em; background: var(--grey70); }
+  ul.dash > li::before { content: "-"; background: none; width: auto; height: auto; top: 0; left: -0.9em; }
+  ol { margin: 0 0 1em; padding-left: 1.6em; }
+  /* inline code */
+  code { font-family: "Fira Mono", "Consolas", "Menlo", monospace; font-size: 0.82em; background: var(--back); padding: 0.05em 0.3em; border-radius: 2px; }
+  /* boxes */
+  .leftbar { border-left: 3px solid var(--grey50); padding: 0.2rem 0 0.2rem 1rem; margin: 1rem 0 1.4rem; }
+  .boxtitle { font-weight: 700; font-variant: small-caps; letter-spacing: 0.03em; }
+  .objectives ul > li::before { background: var(--gold60); }
+  .example { margin: 1.2rem 0 1.6rem; }
+  .example .end { float: right; font-size: 0.9em; }
+  .example::after { content: ""; display: block; clear: both; }
+  .question { margin: 1.2rem 0 1.6rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--grey15); }
+  /* R status */
+  #rstatus { position: sticky; top: 0; z-index: 5; font-family: "Helvetica Neue", Arial, sans-serif; font-size: 0.85rem;
+             background: var(--gold30); color: var(--black); padding: 0.45rem 0.8rem; border-radius: 0 0 4px 4px; margin: -2rem 0 1.5rem; }
+  #rstatus.ready { background: var(--green15); }
+  #rstatus.failed { background: var(--red15); }
+  /* code cells */
+  .cell { margin: 0.6rem 0 1.2rem; border: 1px solid var(--grey15); border-radius: 4px; background: var(--back); }
+  .cell-bar { display: flex; gap: 0.4rem; align-items: center; padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--grey15);
+              font-family: "Helvetica Neue", Arial, sans-serif; font-size: 0.78rem; color: var(--grey70); }
+  .cell-bar .label { margin-right: auto; }
+  button { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 0.8rem; border: 1px solid var(--grey50); background: #fff;
+           color: var(--black); border-radius: 3px; padding: 0.2rem 0.65rem; cursor: pointer; }
+  button.run { background: var(--blue); border-color: var(--blue); color: #fff; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .editor { display: flex; font-family: "Fira Mono", "Consolas", "Menlo", monospace; font-size: 0.8rem; line-height: 1.5; }
+  .gutter { padding: 0.5rem 0.4rem 0.5rem 0.6rem; text-align: right; color: var(--grey70); font-size: 0.68rem; line-height: 1.765; user-select: none; white-space: pre; }
+  textarea.code { flex: 1; border: 0; background: transparent; resize: vertical; padding: 0.5rem 0.6rem; font: inherit; line-height: inherit;
+                  color: var(--black); outline: none; white-space: pre; overflow-x: auto; min-height: 2.2rem; }
+  .output { font-family: "Fira Mono", "Consolas", "Menlo", monospace; font-size: 0.8rem; color: var(--blue); white-space: pre-wrap;
+            padding: 0.5rem 0.8rem; border-top: 1px dashed var(--grey50); margin: 0; }
+  .output:empty { display: none; }
+  .output .err { color: var(--red); }
+  .output .warn { color: #B26B00; }
+  .output img { max-width: 100%; display: block; margin: 0.3rem 0; background: #fff; }
+  pre.static { font-family: "Fira Mono", "Consolas", "Menlo", monospace; font-size: 0.8rem; background: var(--back); padding: 0.6rem 0.8rem;
+               border-radius: 4px; border: 1px solid var(--grey15); overflow-x: auto; margin: 0.6rem 0 1.2rem; }
+  pre.static .cm { color: var(--green); }
+  pre.static .st { color: var(--purple); }
+  .note-static { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 0.78rem; color: var(--grey); margin: -0.9rem 0 1.2rem; }
+  /* quick checks */
+  .check { background: #fff; border: 1px solid var(--grey15); border-left: 3px solid var(--gold); border-radius: 3px; padding: 0.7rem 1rem; margin: 1.2rem 0 1.6rem; }
+  .check .boxtitle { color: var(--gold); }
+  .options { display: grid; gap: 0.35rem; margin: 0.5rem 0; }
+  .options label { display: flex; gap: 0.5rem; align-items: baseline; cursor: pointer; padding: 0.2rem 0.4rem; border-radius: 3px; }
+  .options label:hover { background: var(--back); }
+  .feedback { font-size: 0.95rem; margin-top: 0.4rem; }
+  .feedback.right { color: #1F7A1B; }
+  .feedback.wrong { color: var(--red); }
+  details { margin: 0.4rem 0; }
+  summary { cursor: pointer; font-family: "Helvetica Neue", Arial, sans-serif; font-size: 0.85rem; color: var(--blue); }
+  details > div { padding: 0.4rem 0 0.2rem; }
+  table.simple { border-collapse: collapse; margin: 0.6rem 0 1.2rem; font-size: 0.95rem; }
+  table.simple th, table.simple td { padding: 0.25rem 0.9rem; text-align: left; }
+  table.simple thead th { border-top: 1.5px solid var(--black); border-bottom: 1px solid var(--black); }
+  table.simple tbody tr:last-child td { border-bottom: 1.5px solid var(--black); }
+  footer { margin-top: 3rem; font-size: 0.85rem; color: var(--grey); border-top: 1px solid var(--grey15); padding-top: 0.8rem; }
+</style>
+</head>
+<body>
+<main>
+
+<div id="rstatus">Loading R in your browser. This takes a few seconds the first time…</div>
+
+<h1>Chapter 1: R Basics</h1>
+<hr class="chapter-rule">
+<p class="subtitle">Introduction to Data Analysis · Interactive notes for Sections 1.1 and 1.2 · Lecturer: Mabel Lizzy Rajendran</p>
+
+<div class="leftbar objectives">
+  <span class="boxtitle">Learning objectives</span> ·
+  <p style="margin:0.3rem 0 0.2rem">By the end of these sections, you should be able to:</p>
+  <ul>
+    <li>know how to create, save, and run an R script, and how to use the console, working directory, workspace, and help commands in RStudio.</li>
+    <li>know the main data types in R, check the data type of an object, and change it from one type to another.</li>
+  </ul>
+</div>
+
+<p><b>How to use this page.</b> The grey boxes with a <b>Run</b> button contain real R code, which runs in your web browser. You can edit the code and run it again as many times as you like; press <b>Reset</b> to return to the original code. You can also press <code>Ctrl</code> + <code>Enter</code> (<code>Cmd</code> + <code>Enter</code> on a Mac) inside a box to run it. All boxes on the page share the same workspace, so objects created in one box can be used in the boxes below it.</p>
+
+<!-- ===================================================== 1.1 -->
+<h2>1.1 Setup and Interface</h2>
+
+<h3>Installing R and RStudio</h3>
+<p>First, you will need to install R and RStudio. R is the name of the programming language itself and RStudio is a convenient interface. Both are open-source projects, which means they can be downloaded and installed for free from the Internet.</p>
+<ul>
+  <li>Install R: Go to <a href="https://cran.r-project.org/" target="_blank" rel="noopener">https://cran.r-project.org/</a> and follow the link for your operating system.</li>
+  <li>Install RStudio: Go to <a href="https://posit.co/download/rstudio-desktop/" target="_blank" rel="noopener">https://posit.co/download/rstudio-desktop/</a> and click on the installer link for your operating system.</li>
+  <li>A helpful video for installation: <a href="https://www.youtube.com/watch?v=eD07NznguA4" target="_blank" rel="noopener">https://www.youtube.com/watch?v=eD07NznguA4</a></li>
+</ul>
+
+<h3>A First Look</h3>
+<p>When you open RStudio, there are four main windows:</p>
+<ul>
+  <li>the <i>Console</i>,</li>
+  <li>a browser with Environment and History components,</li>
+  <li>a browser with Help, Files, Plots, and Packages components,</li>
+  <li>and the <i>Editor</i>, which is not open unless a file is opened to view or edit.</li>
+</ul>
+<p>To create a new R script, choose <b>File → New → R Script</b>. Type the code in the editor; then, select <b>File → Save</b> and give the script a name. The extension <b>.R</b> will automatically be appended to the file name, and the file will be saved in R's default <b>working directory</b>. To verify the working directory, one can enter the command <code>getwd()</code> at the R prompt. To change the working directory you can use the <code>setwd()</code> command.</p>
+
+<div class="cell" data-label="Working directory">
+<textarea class="code">getwd()</textarea>
+</div>
+<p class="note-static">Note that R in this web page runs inside your browser, so the working directory is a folder in the browser (<code>/home/web_user</code>), not a folder on your computer. In RStudio you will see a folder on your own machine.</p>
+
+<p>The workspace in R is known as the global environment, is stored in R as <code>.GlobalEnv</code>, and is where any user-defined objects (vectors, matrices, arrays, data frames, lists, functions, etc.) are stored. To list the contents of the workspace, type <code>ls()</code> at the R prompt <code>&gt;</code>. The contents of the current workspace are also shown in the <i>Environment</i> component of RStudio.</p>
+
+<h3>Packages</h3>
+<p>Packages are collections of R functions, data, and compiled code that have a uniform organisation and extend what R can do. When R is installed, several packages come with it automatically, such as <code>base</code>, <code>stats</code>, <code>graphics</code>, <code>grDevices</code>, <code>utils</code>, <code>datasets</code>, and <code>methods</code>. Other packages, however, must be installed by the user before they can be used. Examples of some packages you will come across in this module include <code>ggplot2</code> and <code>PASWR2</code>.</p>
+<p>A package will only need to be installed once; however, to access the contents of a package, it must be loaded in each new R session before its functions or datasets can be used.</p>
+<pre class="static">install.packages(<span class="st">"PASWR2"</span>)   <span class="cm"># install once</span>
+library(<span class="st">"PASWR2"</span>)            <span class="cm"># load in each new R session</span></pre>
+<p class="note-static">Run these two lines in RStudio on your own computer. They are shown here without a Run button.</p>
+
+<p>Some of the packages are loaded automatically when R starts, so we can immediately use common functions such as <code>mean()</code>, <code>plot()</code>, <code>read.csv()</code>, and built-in datasets. Try it below with the built-in dataset <code>mtcars</code>.</p>
+<div class="cell" data-label="Built-in data">
+<textarea class="code">head(mtcars, 3)
+mean(mtcars$mpg)</textarea>
+</div>
+
+<h3>Getting help</h3>
+<p>To open the help file of a particular function, say <code>median()</code>, one might type <code>?median</code> or <code>help(median)</code> at the R command prompt. Many functions will have a long list of arguments. To see the arguments of a function, use the <code>args()</code> function. To see the arguments of the <code>lm()</code> function, type <code>args(lm)</code> at the R prompt.</p>
+<div class="cell" data-label="Arguments of a function">
+<textarea class="code">args(median)
+args(lm)</textarea>
+</div>
+<p class="note-static">The help pages (<code>?median</code>) open in the Help component of RStudio, so try those in RStudio.</p>
+
+<h3>Objects in R</h3>
+<p>The entities that R creates and manipulates are known as objects. These may be variables, arrays of numbers, character strings, functions, or more general structures built from such components.</p>
+<p>All objects in R have a <b>mode</b> and <b>class</b> that describe how the object is stored internally and how R should treat or display the object. The function <code>mode()</code> or <code>typeof()</code> returns the mode of an object, and the function <code>class()</code> returns the class of an object.</p>
+<p>Names for objects can be constructed from letters, digits, and the period symbol, with the caveat that the name of the object cannot start with a digit or a period followed by a digit. It is also permissible to use the underscore between characters, such as <code>this_one</code>. Finally, R is case sensitive, so the variables <code>ABC</code>, <code>Abc</code>, and <code>aBc</code> are all considered different.</p>
+<p>The R function <code>objects()</code> (alternatively, <code>ls()</code>) can be used to display the names of the objects which are currently in the workspace. To remove objects the function <code>rm()</code> is available.</p>
+
+<div class="cell" data-label="Objects in the workspace">
+<textarea class="code">ABC <- 1
+Abc <- 2
+this_one <- 3
+ls()
+mode(5)
+class(5)
+rm(ABC)
+ls()</textarea>
+</div>
+
+<div class="check" data-answer="c">
+  <span class="boxtitle">Quick check</span> · Which of the following is <b>not</b> a valid name for an object in R?
+  <div class="options">
+    <label><input type="radio" name="q1" value="a"> <code>count.by.5</code></label>
+    <label><input type="radio" name="q1" value="b"> <code>this_one</code></label>
+    <label><input type="radio" name="q1" value="c"> <code>2nd_value</code></label>
+    <label><input type="radio" name="q1" value="d"> <code>Value2</code></label>
+  </div>
+  <button class="check-btn">Check answer</button>
+  <div class="feedback"
+       data-right="Correct. The name of an object cannot start with a digit."
+       data-wrong="Not quite. Recall that a name can contain letters, digits, the period and the underscore, but it cannot start with a digit or a period followed by a digit."></div>
+</div>
+
+<!-- ===================================================== 1.2 -->
+<h2>1.2 Data types</h2>
+<p>The core function of a program is to define and process data. Data has many types, like numbers, text, and dates. Each type must be defined and processed properly by programming languages to achieve the correct result. Thus, before you learn how to process data using R, it is fundamental that you understand its common data types.</p>
+<ul>
+  <li>The <b>integer</b> type includes zero, positive counting numbers such as 1, 2, and 3, and negative counting numbers such as -1, -2, and -3. In R, integer numbers are written with an uppercase L suffix, for example, <code>0L</code> or <code>1L</code>.</li>
+  <li>Another more generic number data type is called <b>numeric</b>. The numeric data type includes the integers, and all the numbers in between the integers.</li>
+  <li>Textual data is another common data type. In R, textual data is defined as the <b>character</b> type. For example, a single character A with single quotes, the sentence "I like the R language", and an email address with double quotes are all of the character type.</li>
+  <li>Another common data type is <b>boolean</b>, which is typically used to represent the result of logical operations. In R, boolean data is represented as the logical type and has two values, <code>TRUE</code> and <code>FALSE</code>. Logical values are not enclosed in quotes, and a <code>TRUE</code> is stored internally as a 1 and a <code>FALSE</code> as a 0.</li>
+  <li>Some others include complex (for complex numbers) and date-time.</li>
+</ul>
+
+<p>The order of complexity starting with the simplest mode is usually: logical, integer, numeric/double, complex, character, and list. R can coerce objects to have different modes using one of the <code>as.</code> functions: <code>as.logical()</code>, <code>as.integer()</code>, <code>as.numeric()</code>, <code>as.double()</code>, <code>as.complex()</code>, <code>as.character()</code>, or <code>as.list()</code>. To check the data type of an object you can use, analogously, the <code>is.</code> functions.</p>
+
+<div class="example">
+  <p><b>Example 1.</b> <i>(Checking and changing data types in R).</i> Suppose we store different kinds of information in R. We can check their data types using the <code>class()</code> function. We can also convert one data type into another using the <code>as.</code> functions.</p>
+  <div class="cell" data-label="Example 1">
+<textarea class="code">age <- 20L
+height <- 165.5
+name <- "Anu"
+passed <- TRUE
+score <- 45 + 2i
+c(class(age), class(height), class(name), class(passed), class(score))
+c(as.numeric(passed), as.character(age), as.integer(height))</textarea>
+  </div>
+  <p>Here, <code>TRUE</code> is converted into <code>1</code>, the integer <code>20L</code> is converted into the character value <code>"20"</code>, and the numeric value <code>165.5</code> is converted into the integer value <code>165</code>. Note that all three results are printed with quotes: since they were combined with <code>c()</code> into one vector, R coerced them to the most complex mode, which is character. <span class="end">■</span></p>
+</div>
+
+<div class="check" data-answer="d">
+  <span class="boxtitle">Quick check</span> · Before running any code, what do you think <code>class(c(1L, 2.5, TRUE))</code> returns?
+  <div class="options">
+    <label><input type="radio" name="q2" value="a"> <code>"integer"</code></label>
+    <label><input type="radio" name="q2" value="b"> <code>"logical"</code></label>
+    <label><input type="radio" name="q2" value="c"> <code>"character"</code></label>
+    <label><input type="radio" name="q2" value="d"> <code>"numeric"</code></label>
+  </div>
+  <button class="check-btn">Check answer</button>
+  <div class="feedback"
+       data-right="Correct. Numeric is the most complex mode among logical, integer and numeric, so all elements are coerced to numeric and TRUE becomes 1. Run class(c(1L, 2.5, TRUE)) in the box below to confirm."
+       data-wrong="Not quite. A vector holds only one data type, so R coerces every element to the most complex mode present. The order is logical, integer, numeric, complex, character. Run class(c(1L, 2.5, TRUE)) in the box below to see."></div>
+</div>
+
+<div class="cell" data-label="Try it yourself">
+<textarea class="code"># Try your own combinations here
+class(c(1L, 2.5, TRUE))
+c(1L, 2.5, TRUE)
+is.numeric(height)
+is.character(age)</textarea>
+</div>
+
+<div class="question">
+  <p><b>Question 1.1.</b> Data types.</p>
+  <ol>
+    <li>Create an object <code>temp</code> that stores the value 36.6 and an object <code>days</code> that stores the integer 7. Check the class of each object.</li>
+    <li>Convert <code>temp</code> into an integer. What value do you get, and does R round the number or drop the decimal part?</li>
+    <li>What is the result of <code>as.logical(c(0, 1, 5))</code>? What is the result of <code>as.numeric("seven")</code>? Explain what R does in each case.</li>
+  </ol>
+  <div class="cell" data-label="Your answer">
+<textarea class="code"># Write your code here
+</textarea>
+  </div>
+  <details><summary>Show hint</summary><div>Use <code>L</code> to create an integer, <code>class()</code> to check the type, and the <code>as.</code> functions to convert. For part 2, compare <code>as.integer(36.6)</code> with <code>round(36.6)</code>.</div></details>
+  <details><summary>Show solution</summary><div>
+    <p><b>Solution:</b></p>
+<pre class="static">temp <- 36.6
+days <- 7L
+class(temp)
+<span style="color:var(--blue)">[1] "numeric"</span>
+class(days)
+<span style="color:var(--blue)">[1] "integer"</span>
+as.integer(temp)
+<span style="color:var(--blue)">[1] 36</span>
+as.logical(c(0, 1, 5))
+<span style="color:var(--blue)">[1] FALSE  TRUE  TRUE</span>
+as.numeric("seven")
+<span style="color:var(--blue)">[1] NA</span>
+<span style="color:var(--blue)">Warning message:</span>
+<span style="color:var(--blue)">NAs introduced by coercion</span></pre>
+    <p>Thus, <code>as.integer()</code> drops the decimal part rather than rounding, so 36.6 becomes 36. When converting numbers to logical values, 0 becomes <code>FALSE</code> and any non-zero number becomes <code>TRUE</code>. The character value <code>"seven"</code> cannot be read as a number, so R returns <code>NA</code> (a missing value) with a warning.</p>
+  </div></details>
+</div>
+
+<footer>
+  These interactive notes follow Chapter 1 of the lecture notes for <i>Introduction to Data Analysis</i>, School of Mathematics, University of Birmingham. The lecture notes are based on <i>Probability and Statistics with R</i>, second edition, by María Dolores Ugarte, Ana F. Militino, and Alan T. Arnholt (2015). For personal study only. R runs in the browser using webR.
+</footer>
+</main>
+
+<script type="module">
+  const statusEl = document.getElementById('rstatus');
+
+  // ---------- Build code cells ----------
+  const cells = [];
+  document.querySelectorAll('.cell').forEach((cell) => {
+    const ta = cell.querySelector('textarea.code');
+    const original = ta.value;
+    const label = cell.dataset.label || 'R';
+
+    const bar = document.createElement('div');
+    bar.className = 'cell-bar';
+    bar.innerHTML = `<span class="label">${label}</span>`;
+    const resetBtn = document.createElement('button');
+    resetBtn.textContent = 'Reset';
+    const runBtn = document.createElement('button');
+    runBtn.textContent = 'Run';
+    runBtn.className = 'run';
+    runBtn.disabled = true;
+    bar.append(resetBtn, runBtn);
+
+    const editor = document.createElement('div');
+    editor.className = 'editor';
+    const gutter = document.createElement('div');
+    gutter.className = 'gutter';
+    editor.append(gutter);
+    cell.insertBefore(bar, ta);
+    cell.insertBefore(editor, ta);
+    editor.append(ta);
+
+    const out = document.createElement('pre');
+    out.className = 'output';
+    cell.append(out);
+
+    const resize = () => {
+      const n = Math.max(1, ta.value.split('\n').length);
+      gutter.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n');
+      ta.rows = n;
+    };
+    resize();
+    ta.addEventListener('input', resize);
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const s = ta.selectionStart, en = ta.selectionEnd;
+        ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(en);
+        ta.selectionStart = ta.selectionEnd = s + 2;
+        resize();
+      }
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        if (!runBtn.disabled) runBtn.click();
+      }
+    });
+    resetBtn.addEventListener('click', () => { ta.value = original; resize(); out.textContent = ''; });
+
+    cells.push({ ta, runBtn, out });
+  });
+
+  // ---------- Quick checks ----------
+  document.querySelectorAll('.check').forEach((box) => {
+    const fb = box.querySelector('.feedback');
+    box.querySelector('.check-btn').addEventListener('click', () => {
+      const chosen = box.querySelector('input:checked');
+      if (!chosen) { fb.className = 'feedback'; fb.textContent = 'Choose an option first.'; return; }
+      const right = chosen.value === box.dataset.answer;
+      fb.className = 'feedback ' + (right ? 'right' : 'wrong');
+      fb.textContent = right ? fb.dataset.right : fb.dataset.wrong;
+    });
+  });
+
+  // ---------- webR ----------
+  const escapeHtml = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+  if (location.protocol === 'file:') {
+    statusEl.textContent = 'R cannot run when this page is opened straight from a file on your computer. Please open it from its web link (for example, on Blackboard) instead.';
+    statusEl.classList.add('failed');
+  } else try {
+    const { WebR, ChannelType } = await import('../webr/webr.mjs');
+    const webR = new WebR({ baseUrl: new URL('../webr/', location.href).href, channelType: ChannelType.PostMessage });
+    await webR.init();
+    // Plain-text output with no colour codes, and a reasonable width
+    await webR.evalRVoid('options(width = 70, warn = 1)');
+
+    statusEl.textContent = 'R is ready. Press Run on any grey box, or use Ctrl + Enter inside it.';
+    statusEl.classList.add('ready');
+
+    let queue = Promise.resolve();
+    cells.forEach(({ ta, runBtn, out }) => {
+      runBtn.disabled = false;
+      runBtn.addEventListener('click', () => {
+        runBtn.disabled = true;
+        out.innerHTML = '<span style="color:var(--grey70)">Running…</span>';
+        queue = queue.then(async () => {
+          const shelter = await new webR.Shelter();
+          try {
+            const res = await shelter.captureR(ta.value, {
+              withAutoprint: true,
+              captureStreams: true,
+              captureConditions: false,
+              captureGraphics: { width: 504, height: 360 },
+            });
+            let html = '';
+            for (const line of res.output) {
+              const text = escapeHtml(String(line.data));
+              if (line.type === 'stderr') {
+                html += /^Warning/i.test(line.data) ? `<span class="warn">${text}</span>\n` : `<span class="err">${text}</span>\n`;
+              } else {
+                html += text + '\n';
+              }
+            }
+            out.innerHTML = html.replace(/\n$/, '');
+            if (res.images && res.images.length) {
+              for (const img of res.images) {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width; canvas.height = img.height;
+                canvas.getContext('2d').drawImage(img, 0, 0);
+                const el = document.createElement('img');
+                el.src = canvas.toDataURL();
+                out.append(el);
+              }
+            }
+            if (!out.innerHTML) out.innerHTML = '<span style="color:var(--grey70)">(no output)</span>';
+          } catch (err) {
+            const msg = (err && err.message) ? err.message : String(err);
+            out.innerHTML = `<span class="err">Error: ${escapeHtml(msg)}</span>`;
+          } finally {
+            await shelter.purge();
+            runBtn.disabled = false;
+          }
+        });
+      });
+    });
+  } catch (err) {
+    statusEl.textContent = 'R could not be loaded. Please check your internet connection and reload the page. (Opening the file straight from your computer can also block it; open it from Blackboard or a web link instead.)';
+    statusEl.classList.add('failed');
+    console.error(err);
+  }
+</script>
+</body>
+</html>
